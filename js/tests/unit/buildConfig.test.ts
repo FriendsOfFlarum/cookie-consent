@@ -21,6 +21,7 @@ const settings = (overrides: Record<string, string> = {}): Record<string, string
 const get = (s: Record<string, string>) => (key: string) => s[`fof-cookie-consent.${key}`];
 
 const strings: Record<string, string> = {
+  'fof-cookie-consent.forum.banner.label': 'Cookie consent',
   'fof-cookie-consent.forum.banner.description': 'We use cookies.',
   'fof-cookie-consent.forum.banner.accept': 'I Accept',
   'fof-cookie-consent.forum.banner.decline': 'Decline',
@@ -76,6 +77,7 @@ describe('buildConfig', () => {
     expect(modal.description).toContain('We use cookies.');
     expect(modal.acceptAllBtn).toBe('I Accept');
     expect(modal.acceptNecessaryBtn).toBe('Decline');
+    expect(modal.label).toBe('Cookie consent');
   });
 
   it('always offers a preferences button, as visitors expect', () => {

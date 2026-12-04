@@ -178,6 +178,8 @@ export default function buildConfig(
       translations: {
         en: {
           consentModal: {
+            // The banner has no visible title, so the dialog needs a name of its own.
+            label: trans(`${T}.banner.label`),
             description: buildDescription(trans(`${T}.banner.description`), trans(`${T}.banner.learn_more`), get('learnMoreLinkUrl') || ''),
             acceptAllBtn: trans(`${T}.banner.accept`),
             acceptNecessaryBtn: trans(`${T}.banner.decline`),
