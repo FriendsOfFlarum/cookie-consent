@@ -58,20 +58,22 @@ class CategoryRegistry
         // Flarum's own cookies, so the preferences modal can account for what
         // the forum stores rather than listing only third-party extensions.
         // `cookie.name` in config.php renames them, so ask core for the names.
+        // The descriptions are keyed by role, as the names vary; the keys keep
+        // the default names so existing translations still apply.
         if ($cookies !== null) {
             $necessary
-                ->cookie($cookies->getName('session'))
-                ->cookie($cookies->getName('remember'));
+                ->cookie($cookies->getName('session'), self::describedBy('flarum_session'))
+                ->cookie($cookies->getName('remember'), self::describedBy('flarum_remember'));
         }
 
         // Core reads an unprefixed `locale` cookie to choose the display
         // language, so it is necessary — losing it resets the visitor's
         // language on every visit.
-        $necessary->cookie(self::LOCALE_COOKIE);
+        $necessary->cookie(self::LOCALE_COOKIE, self::describedBy(self::LOCALE_COOKIE));
 
         // The consent record itself; without it the banner cannot remember
         // that the visitor answered.
-        $necessary->cookie(self::CONSENT_COOKIE);
+        $necessary->cookie(self::CONSENT_COOKIE, self::describedBy(self::CONSENT_COOKIE));
 
         $this->categories[self::NECESSARY] = $necessary;
 
@@ -80,6 +82,11 @@ class CategoryRegistry
                 $configure($this->category($key));
             }
         }
+    }
+
+    private static function describedBy(string $cookie): string
+    {
+        return "fof-cookie-consent.forum.cookies.$cookie";
     }
 
     /**
