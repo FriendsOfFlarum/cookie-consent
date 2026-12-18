@@ -14,7 +14,9 @@ namespace FoF\CookieConsent\Tests\integration;
 use Flarum\Foundation\Config;
 use Flarum\Http\CookieFactory;
 use Flarum\Testing\integration\TestCase;
+use FoF\CookieConsent\Category;
 use FoF\CookieConsent\CategoryRegistry;
+use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
 
@@ -79,11 +81,35 @@ class CoreCookiesTest extends TestCase
     #[Test]
     public function every_declared_core_cookie_has_a_description(): void
     {
-        $yaml = Yaml::parseFile(__DIR__.'/../../resources/locale/en.yml');
-        $described = $yaml['fof-cookie-consent']['forum']['cookies'] ?? [];
+        $this->assertEveryCookieDescribed(
+            $this->app()->getContainer()->make(CategoryRegistry::class)->all()['necessary']
+        );
+    }
 
-        foreach ($this->necessary() as $cookie) {
-            $this->assertArrayHasKey($cookie, $described, "no description for the `$cookie` cookie");
+    #[Test]
+    public function core_cookies_keep_their_description_under_a_custom_cookie_prefix(): void
+    {
+        $config = new Config([
+            'url'    => 'http://localhost',
+            'cookie' => ['name' => 'discuss'],
+        ]);
+
+        $necessary = (new CategoryRegistry([], new CookieFactory($config)))->all()['necessary'];
+
+        $this->assertEveryCookieDescribed($necessary);
+        $this->assertSame('fof-cookie-consent.forum.cookies.flarum_session', $necessary->descriptions['discuss_session']);
+        $this->assertSame('fof-cookie-consent.forum.cookies.flarum_remember', $necessary->descriptions['discuss_remember']);
+    }
+
+    private function assertEveryCookieDescribed(Category $category): void
+    {
+        $translations = Yaml::parseFile(__DIR__.'/../../resources/locale/en.yml');
+
+        foreach ($category->cookies as $cookie) {
+            $key = $category->descriptions[$cookie] ?? null;
+
+            $this->assertNotNull($key, "no description key for the `$cookie` cookie");
+            $this->assertIsString(Arr::get($translations, $key), "`$key`, describing the `$cookie` cookie, is not in en.yml");
         }
     }
 

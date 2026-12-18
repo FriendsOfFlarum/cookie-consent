@@ -86,12 +86,6 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * Describe a cookie's purpose. Cookie names are not always known ahead of
- * time — a forum may rename core's via `cookie.name`, and extensions declare
- * their own — so fall back to a generic description rather than showing a raw
- * translation key.
- */
-/**
  * Translate a key, or return null when it has no translation.
  *
  * `trans` echoes the key back when nothing matches, which must never reach a

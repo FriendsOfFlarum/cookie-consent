@@ -99,18 +99,16 @@ describe('buildConfig', () => {
     expect(section.cookieTable.body).toEqual([expect.objectContaining({ name: 'flarum_session' }), expect.objectContaining({ name: 'cc_cookie' })]);
   });
 
-  it('falls back to a generic purpose when a cookie has no description', () => {
+  it('leaves the purpose empty for a cookie declared without a description', () => {
     const config = build(
       {},
       {
-        necessary: { enabled: true, readOnly: true, declaredCookies: ['discuss_session'] },
+        necessary: { enabled: true, readOnly: true, declaredCookies: ['some_cookie'] },
       }
     );
 
     const section = config.language.translations.en.preferencesModal.sections.find((s: any) => s.linkedCategory === 'necessary');
 
-    // A renamed core cookie has no matching key. Rather than inventing a
-    // vague purpose, the cell is left empty.
     expect(section.cookieTable.body[0].description).toBe('');
   });
 
