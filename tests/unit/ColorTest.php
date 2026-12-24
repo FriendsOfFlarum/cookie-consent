@@ -32,7 +32,6 @@ class ColorTest extends TestCase
         return [
             'six digit hex'   => ['#2b2b2b'],
             'three digit hex' => ['#fff'],
-            'hex with alpha'  => ['#2b2b2bcc'],
             'rgb'             => ['rgb(43, 43, 43)'],
             'rgba'            => ['rgba(43, 43, 43, 0.5)'],
             'surrounding ws'  => ['  #ffffff  '],
@@ -46,6 +45,30 @@ class ColorTest extends TestCase
         $this->assertSame(trim($value), $this->sanitize($value));
     }
 
+    /** @return array<string, array{string, string}> */
+    public static function normalizedColors(): array
+    {
+        return [
+            'channel out of range' => ['rgb(510, 0, 0)', 'rgb(255, 0, 0)'],
+            'alpha out of range'   => ['rgba(1, 2, 3, 4)', 'rgba(1, 2, 3, 1)'],
+            'rgba without alpha'   => ['rgba(22, 19, 23)', 'rgb(22, 19, 23)'],
+            'tiny alpha'           => ['rgba(0, 0, 0, 0.00006)', 'rgba(0, 0, 0, 0)'],
+            'tiny channel'         => ['rgb(0.00006, 0, 0)', 'rgb(0, 0, 0)'],
+            'hex with alpha'       => ['#2b2b2bcc', 'rgba(43, 43, 43, 0.8)'],
+            'rgb with alpha'       => ['rgb(22, 19, 23, 0.9)', 'rgba(22, 19, 23, 0.9)'],
+        ];
+    }
+
+    /**
+     * Browsers accept these, but less.php misreads them or fails on them.
+     */
+    #[Test]
+    #[DataProvider('normalizedColors')]
+    public function rgb_colours_are_normalized_for_less(string $value, string $expected): void
+    {
+        $this->assertSame($expected, $this->sanitize($value));
+    }
+
     public static function invalidColors(): array
     {
         return [
@@ -56,6 +79,7 @@ class ColorTest extends TestCase
             'empty'            => [''],
             'semicolon'        => ['#fff;'],
             'brace'            => ['}'],
+            'malformed number' => ['rgb(1.2.3, 0, 0)'],
         ];
     }
 

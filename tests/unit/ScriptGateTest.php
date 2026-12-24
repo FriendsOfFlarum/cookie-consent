@@ -122,12 +122,43 @@ class ScriptGateTest extends TestCase
         $this->assertSame($html, ScriptGate::gate($html, 'analytics'));
     }
 
-    #[Test]
-    public function it_leaves_json_ld_and_other_data_blocks_alone(): void
+    /** @return array<string, array{string}> */
+    public static function dataTypes(): array
     {
-        $html = '<script type="application/ld+json">{"@type":"Thing"}</script>';
+        return [
+            'double quotes' => ['type="application/ld+json"'],
+            'single quotes' => ["type='application/ld+json'"],
+            'no quotes'     => ['type=application/ld+json'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('dataTypes')]
+    public function it_leaves_json_ld_and_other_data_blocks_alone(string $type): void
+    {
+        $html = "<script $type>{\"@type\":\"Thing\"}</script>";
 
         $this->assertSame($html, ScriptGate::gate($html, 'analytics'));
+    }
+
+    #[Test]
+    public function it_gates_code_whatever_the_quotes_around_its_type(): void
+    {
+        foreach (["type='module'", 'type=module', "type=''"] as $type) {
+            $gated = ScriptGate::gate("<script $type>a();</script>", 'analytics');
+
+            $this->assertStringStartsWith('<script type="text/plain" data-category="analytics"', $gated);
+        }
+    }
+
+    #[Test]
+    public function it_does_not_take_a_data_type_attribute_for_the_scripts_type(): void
+    {
+        foreach (['"application/json"', "'application/json'", 'application/json'] as $value) {
+            $gated = ScriptGate::gate("<script src=\"a.js\" data-type=$value></script>", 'analytics');
+
+            $this->assertStringContainsString('data-category="analytics"', $gated);
+        }
     }
 
     #[Test]

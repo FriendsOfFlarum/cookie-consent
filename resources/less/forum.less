@@ -9,7 +9,8 @@
 //
 // The four `@fof-cookie-consent-*` variables are optional admin overrides
 // registered in extend.php; each resolves to the matching Flarum variable
-// unless the admin set a colour.
+// unless the admin set a colour. An admin's colours are the same in every theme,
+// so the rules after this one derive whatever sits on them from those colours.
 #cc-main {
   --cc-bg: @fof-cookie-consent-background-color;
   --cc-primary-color: @fof-cookie-consent-text-color;
@@ -47,4 +48,90 @@
   --cc-section-category-border: var(--control-bg-shaded);
 
   --cc-link-color: var(--link-color);
+}
+
+#cc-main when (iscolor(@fof-cookie-consent-text-color)) {
+  --cc-secondary-color: @fof-cookie-consent-text-color;
+}
+
+#cc-main when (iscolor(@fof-cookie-consent-background-color)) and (iscolor(@fof-cookie-consent-text-color)) {
+  .fof-cookie-consent-on-background(@fof-cookie-consent-text-color);
+}
+
+#cc-main when (iscolor(@fof-cookie-consent-background-color)) and not (iscolor(@fof-cookie-consent-text-color)) {
+  .fof-cookie-consent-readable-text(@fof-cookie-consent-background-color);
+  .fof-cookie-consent-on-background(@readable-text);
+}
+
+#cc-main when (iscolor(@fof-cookie-consent-button-background-color)) and not (iscolor(@fof-cookie-consent-button-text-color)) {
+  .fof-cookie-consent-readable-text(@fof-cookie-consent-button-background-color);
+  .fof-cookie-consent-on-button(@readable-text);
+}
+
+// White or black, whichever has the higher WCAG contrast ratio: they are equal at
+// a luminance of 17.9%. A translucent background is judged over both a white and
+// a black page. If the answers differ, no fixed colour suits it, so this returns
+// `theme` and the text keeps following the theme.
+.fof-cookie-consent-readable-text(@background) {
+  @opaque: rgb(red(@background), green(@background), blue(@background));
+  @opacity: percentage(alpha(@background));
+  @on-white: contrast(mix(@opaque, #fff, @opacity), #000, #fff, 17.9%);
+  @on-black: contrast(mix(@opaque, #000, @opacity), #000, #fff, 17.9%);
+
+  .fof-cookie-consent-agree(@on-white, @on-black);
+}
+
+.fof-cookie-consent-agree(@a, @b) when (luma(@a) = luma(@b)) {
+  @readable-text: @a;
+}
+
+.fof-cookie-consent-agree(@a, @b) when not (luma(@a) = luma(@b)) {
+  @readable-text: theme;
+}
+
+.fof-cookie-consent-on-background(@text) when (iscolor(@text)) {
+  @opposite: contrast(@text, #000, #fff, 17.9%);
+
+  --cc-primary-color: @text;
+  --cc-secondary-color: @text;
+  --cc-link-color: @text;
+
+  // Rows are outlined, not filled: a fill would take contrast from their text.
+  --cc-cookie-category-block-bg: transparent;
+  --cc-cookie-category-block-border: fade(@text, 20%);
+  --cc-cookie-category-block-hover-bg: transparent;
+  --cc-cookie-category-block-hover-border: fade(@text, 50%);
+  --cc-cookie-category-expanded-block-hover-bg: fade(@text, 20%);
+
+  --cc-separator-border-color: fade(@text, 20%);
+  --cc-section-category-border: fade(@text, 20%);
+
+  --cc-toggle-on-bg: @text;
+  --cc-toggle-on-knob-bg: @opposite;
+  --cc-toggle-off-bg: fade(@text, 60%);
+  --cc-toggle-off-knob-bg: @opposite;
+  --cc-toggle-readonly-bg: fade(@text, 30%);
+  --cc-toggle-readonly-knob-bg: @text;
+  --cc-toggle-readonly-knob-icon-color: @opposite;
+
+  // The library draws the arrow in the secondary button's text colour, on the
+  // read-only switch's background, which would take contrast from it.
+  .pm__section-arrow {
+    --cc-toggle-readonly-bg: transparent;
+    --cc-btn-secondary-color: @text;
+  }
+}
+
+.fof-cookie-consent-on-button(@text) when (iscolor(@text)) {
+  --cc-btn-primary-color: @text;
+  --cc-btn-primary-hover-color: @text;
+
+  .fof-cookie-consent-light-button-hover(@text, @fof-cookie-consent-button-background-color);
+}
+
+// Darkening on hover takes contrast away from black text, so lighten instead,
+// unless the button is too light to show it. Core's primary button does the same.
+.fof-cookie-consent-light-button-hover(@text, @background) when (luma(@text) = 0%) and (lightness(@background) < 80%) {
+  --cc-btn-primary-hover-bg: lighten(@background, 5%);
+  --cc-btn-primary-hover-border-color: lighten(@background, 5%);
 }

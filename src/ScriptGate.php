@@ -82,11 +82,11 @@ class ScriptGate
             return true;
         }
 
-        if (!preg_match('/\btype\s*=\s*("([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attributes, $type)) {
+        if (!preg_match('/\stype\s*=\s*(?|"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attributes, $type)) {
             return false;
         }
 
-        $value = strtolower(trim($type[2] ?? $type[3] ?? $type[4] ?? ''));
+        $value = strtolower(trim($type[1]));
 
         return in_array($value, self::DATA_TYPES, true);
     }

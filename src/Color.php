@@ -83,14 +83,37 @@ class Color
             return $fallback;
         }
 
-        if (preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $value)) {
+        if (preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $value)) {
             return $value;
         }
 
-        if (preg_match('/^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(?:,\s*[\d.]+\s*)?\)$/', $value)) {
-            return $value;
+        // less.php reads eight-digit hex only from 5.5, and core allows older versions.
+        if (preg_match('/^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/', $value, $match)) {
+            [$red, $green, $blue, $alpha] = array_map(hexdec(...), array_slice($match, 1));
+
+            return static::rgb([$red, $green, $blue], $alpha / 255);
+        }
+
+        $number = '(\d+(?:\.\d+)?|\.\d+)';
+
+        if (preg_match("/^rgba?\(\s*$number\s*,\s*$number\s*,\s*$number\s*(?:,\s*$number\s*)?\)$/", $value, $match)) {
+            return static::rgb(array_map(floatval(...), array_slice($match, 1, 3)), isset($match[4]) ? (float) $match[4] : null);
         }
 
         return $fallback;
+    }
+
+    /**
+     * Browsers clamp channels and treat rgb() and rgba() alike; less.php does
+     * neither, and divides by zero on a channel that is out of range. Rounding
+     * keeps PHP from writing small numbers as 6.0E-5, which less.php misreads.
+     *
+     * @param array<int|float> $channels
+     */
+    protected static function rgb(array $channels, ?float $alpha): string
+    {
+        $values = implode(', ', array_map(fn (int|float $channel) => round(min(255, $channel), 3), $channels));
+
+        return $alpha === null ? "rgb($values)" : "rgba($values, ".round(min(1, $alpha), 3).')';
     }
 }

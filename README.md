@@ -34,7 +34,7 @@ Enable the extension and the banner appears. Everything else is optional.
 
 - **Layout and position** — shape of the banner and where it sits
 - **Equal weight buttons** — on by default, so decline isn't visually buried
-- **Colours** — blank inherits your forum theme. Set one to override it
+- **Colours** — blank inherits your forum theme. Set one to override it in both light and dark mode. With only a background set, its text is black or white, whichever is more readable
 - **Learn more link** — URL to your privacy policy
 - **Erase undeclared cookies** — see below
 
