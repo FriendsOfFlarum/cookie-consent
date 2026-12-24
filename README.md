@@ -138,7 +138,7 @@ The description key is optional but worth supplying: without one the dialog show
 
 Tags you add to the document head are rewritten to `type="text/plain"` with a `data-category`. The browser treats them as data, so it never fetches the `src` and never runs them — no request, no cookie. On acceptance the consent library swaps the type back and the script runs.
 
-Tags you've already marked `type="text/plain"` are left alone, so you can gate them yourself. JSON-LD, import maps and speculation rules are never gated.
+Tags you've already marked `type="text/plain"` are left alone, so you can gate them yourself — for a module, add `data-type="module"` so it's restored as one. JSON-LD, import maps and speculation rules are never gated.
 
 ### Categories and translations
 
