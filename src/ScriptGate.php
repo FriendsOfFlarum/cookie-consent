@@ -58,9 +58,13 @@ class ScriptGate
                     return $match[0];
                 }
 
-                // Drop any existing type; the library restores the script by
-                // removing the `text/plain` type it finds here.
-                $attributes = preg_replace('/\s+type\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $attributes);
+                // On consent the library removes the `text/plain` type and restores
+                // the one in `data-type`.
+                $attributes = preg_replace_callback(
+                    '/\s+type\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i',
+                    fn (array $type) => self::isClassic($type[1]) ? '' : ' data-type='.strtolower($type[1]),
+                    $attributes
+                );
 
                 return '<script type="text/plain" data-category="'.$attribute.'"'.$attributes.'>';
             },
@@ -85,5 +89,19 @@ class ScriptGate
         $value = strtolower(trim($type[2] ?? $type[3] ?? $type[4] ?? ''));
 
         return in_array($value, self::DATA_TYPES, true);
+    }
+
+    /**
+     * Classic scripts are restored without a type: the library keeps scripts in
+     * order only when they have none, `text/javascript` or `module`.
+     *
+     * @link https://mimesniff.spec.whatwg.org/#javascript-mime-type
+     */
+    private static function isClassic(string $type): bool
+    {
+        return (bool) preg_match(
+            '#^(?:(?:text|application)/(?:x-)?(?:java|ecma)script|text/(?:javascript1\.[0-5]|jscript|livescript))?$#i',
+            trim($type, " \t\n\r\"'")
+        );
     }
 }

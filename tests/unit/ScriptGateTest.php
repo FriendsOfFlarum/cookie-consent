@@ -12,6 +12,7 @@
 namespace FoF\CookieConsent\Tests\unit;
 
 use FoF\CookieConsent\ScriptGate;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -56,6 +57,61 @@ class ScriptGateTest extends TestCase
 
         $this->assertStringNotContainsString('text/javascript', $gated);
         $this->assertSame(1, substr_count($gated, 'type='));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function typesToRestore(): array
+    {
+        return [
+            'module'               => ['"module"'],
+            'single quotes'        => ["'module'"],
+            'no quotes'            => ['module'],
+            'a template, not code' => ['"text/x-template"'],
+        ];
+    }
+
+    /**
+     * The library restores a script's type from `data-type`. Without it, a module
+     * comes back as a classic script and its imports fail.
+     */
+    #[Test]
+    #[DataProvider('typesToRestore')]
+    public function it_keeps_the_type_to_restore_on_consent(string $type): void
+    {
+        $this->assertSame(
+            "<script type=\"text/plain\" data-category=\"analytics\" data-type=$type src=\"a.js\"></script>",
+            ScriptGate::gate("<script type=$type src=\"a.js\"></script>", 'analytics')
+        );
+    }
+
+    #[Test]
+    public function it_lowercases_the_type_the_library_compares(): void
+    {
+        $this->assertStringContainsString('data-type="module"', ScriptGate::gate('<script type="MODULE" src="a.js"></script>', 'analytics'));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function classicTypes(): array
+    {
+        return [
+            'text/javascript'          => ['"text/javascript"'],
+            'application/javascript'   => ["'application/javascript'"],
+            'application/x-javascript' => ['application/x-javascript'],
+            'versioned'                => ['"text/javascript1.5"'],
+            'jscript'                  => ['"text/jscript"'],
+            'uppercase'                => ['"TEXT/JAVASCRIPT"'],
+            'empty'                    => ['""'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('classicTypes')]
+    public function it_drops_the_type_of_a_classic_script(string $type): void
+    {
+        $this->assertSame(
+            '<script type="text/plain" data-category="analytics" src="a.js"></script>',
+            ScriptGate::gate("<script type=$type src=\"a.js\"></script>", 'analytics')
+        );
     }
 
     #[Test]
