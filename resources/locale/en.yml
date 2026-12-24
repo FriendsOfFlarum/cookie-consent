@@ -19,7 +19,10 @@ fof-cookie-consent:
 
       colors_help: |
         The banner follows your forum's theme, including dark mode. Set a colour
-        only to override it — leave blank to inherit.
+        only to override it — leave blank to inherit. A colour you set stays the
+        same in light and dark mode, so set a background along with any text
+        colour. If you set only a background, its text is made black or white to
+        stay readable.
       catchall_title: Undeclared Cookies
       sweepUndeclared: Erase cookies no extension has declared
       sweepUndeclared_help: |
