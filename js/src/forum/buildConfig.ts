@@ -135,10 +135,6 @@ function buildDescription(text: string, linkText: string, linkUrl: string): stri
  *
  * Kept free of `app` and the DOM so it can be unit-tested directly; the caller
  * supplies a reader for `fof-cookie-consent.*` settings.
- *
- * Only a single, always-on `necessary` category is declared. This extension
- * shows a cookie notice with accept/decline rather than managing granular
- * consent, so there is nothing for a preferences modal to toggle.
  */
 export default function buildConfig(
   get: SettingReader,
@@ -172,7 +168,7 @@ export default function buildConfig(
       translations: {
         en: {
           consentModal: {
-            // The banner has no visible title, so the dialog needs a name of its own.
+            // The banner has no visible title, so it needs a name of its own.
             label: trans(`${T}.banner.label`),
             description: buildDescription(trans(`${T}.banner.description`), trans(`${T}.banner.learn_more`), get('learnMoreLinkUrl') || ''),
             acceptAllBtn: trans(`${T}.banner.accept`),

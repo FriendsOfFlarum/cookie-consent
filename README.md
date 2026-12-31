@@ -9,6 +9,7 @@ A [Flarum](https://flarum.org) extension. Adds a cookie consent banner, with acc
 - Accept and decline buttons, styled with equal weight by default
 - Preferences dialog listing every cookie the forum stores, and why
 - Flarum's own cookies declared out of the box
+- Preferences dialog other extensions can reopen from their own links
 - Extender for other extensions to declare their cookies and gate their scripts
 - Declining blocks tracking scripts before the browser loads them
 - Optional catch-all to erase cookies no extension has declared
@@ -176,6 +177,64 @@ window.addEventListener('cc:onChange', configure);
 ```
 
 [FoF Analytics](https://github.com/FriendsOfFlarum/analytics) uses all of the above if you want a working example.
+
+### Reopening the preferences
+
+Once a visitor has answered, the banner doesn't come back. To let them change their mind, open the preferences dialog from a link or button of your own:
+
+```tsx
+import app from 'flarum/forum/app';
+import { extend } from 'flarum/common/extend';
+import Button from 'flarum/common/components/Button';
+import Footer from 'flarum/forum/components/Footer';
+import cookiePreferences from 'ext:fof/cookie-consent/forum/utils/cookiePreferences';
+
+app.initializers.add('acme-footer', () => {
+  extend(Footer.prototype, 'items', (items) => {
+    if (!cookiePreferences?.hasChoices()) return;
+
+    items.add(
+      'cookieSettings',
+      <Button className="Button Button--link" aria-haspopup="dialog" onclick={() => cookiePreferences.open()}>
+        {app.translator.trans('acme-footer.forum.cookie_settings')}
+      </Button>
+    );
+  });
+});
+```
+
+| Method | Does |
+| --- | --- |
+| `open()` | Opens the dialog, showing the visitor's current choice |
+| `hasChoices()` | Whether there is a category the visitor can turn on or off. Without one, `open()` still lists the cookies in use |
+
+Call them when something renders or is clicked, not directly in an initializer: the forum's data isn't loaded yet.
+
+Without fof/cookie-consent, the import is `undefined`, which is what the `?.` is for. List fof/cookie-consent under `optional-dependencies` as [above](#extending), or the import can be `undefined` even when it's enabled. `Footer`'s `items()` needs Flarum 2.1.
+
+This needs fof/cookie-consent 2.1 or later. An older version doesn't have the module, and with debug mode on, importing it stops your extension from loading. Rule those versions out in your `composer.json`, which keeps the dependency optional:
+
+```json
+"conflict": {
+    "fof/cookie-consent": "<2.1"
+}
+```
+
+For types, add the path to your `tsconfig.json`, with fof/cookie-consent in your `require-dev`:
+
+```json
+"paths": {
+  "ext:fof/cookie-consent/*": ["../vendor/fof/cookie-consent/js/dist-typings/*"]
+}
+```
+
+In the forum's custom header or footer HTML, no JavaScript is needed:
+
+```html
+<a href="#" data-cc="show-preferencesModal">Cookie settings</a>
+```
+
+This only works for HTML that is on the page when it loads. Use `open()` for anything rendered later.
 
 ## Links
 

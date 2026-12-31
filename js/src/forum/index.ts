@@ -5,6 +5,7 @@ import buildConfig, { SerializedCategory } from './buildConfig';
 import sweepUndeclared from './sweepUndeclared';
 import { candidatePaths } from './undeclaredCookies';
 import syncThemeMode from './syncThemeMode';
+import './utils/cookiePreferences';
 
 /** Split a textarea setting into a list, ignoring blank lines. */
 function lines(value: string | undefined): string[] {
