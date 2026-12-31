@@ -1,5 +1,6 @@
 import { jest, describe, it, expect, beforeEach } from '@jest/globals';
 import { createRequire } from 'module';
+import mq from 'mithril-query';
 
 const CC = createRequire(import.meta.url)('vanilla-cookieconsent') as typeof import('vanilla-cookieconsent');
 
@@ -75,5 +76,21 @@ describe('cookiePreferences', () => {
 
     expect(dialogOpen()).toBe(false);
     expect(CC.acceptedCategory('analytics')).toBe(false);
+  });
+
+  it('adds a footer link only when the setting is on', async () => {
+    await bootExtension({ necessary: NECESSARY });
+    const { default: Footer } = await import('flarum/forum/components/Footer');
+
+    expect(mq(Footer)).not.toHaveElement('button');
+
+    app.forum.pushAttributes({ 'fof-cookie-consent.footerLink': true });
+
+    const footer = mq(Footer);
+    expect(footer).toHaveElement('button[aria-haspopup="dialog"]');
+
+    footer.click('button');
+
+    expect(dialogOpen()).toBe(true);
   });
 });

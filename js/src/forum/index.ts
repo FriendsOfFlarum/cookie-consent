@@ -5,7 +5,7 @@ import buildConfig, { SerializedCategory } from './buildConfig';
 import sweepUndeclared from './sweepUndeclared';
 import { candidatePaths } from './undeclaredCookies';
 import syncThemeMode from './syncThemeMode';
-import './utils/cookiePreferences';
+import addFooterLink from './addFooterLink';
 
 /** Split a textarea setting into a list, ignoring blank lines. */
 function lines(value: string | undefined): string[] {
@@ -16,6 +16,8 @@ function lines(value: string | undefined): string[] {
 }
 
 app.initializers.add('fof-cookie-consent', () => {
+  addFooterLink();
+
   app.beforeMount(() => {
     const setting = (key: string) => app.forum.attribute<string>(`fof-cookie-consent.${key}`);
     const categories: Record<string, SerializedCategory> = app.forum.attribute('fof-cookie-consent.categories');
