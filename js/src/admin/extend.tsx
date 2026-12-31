@@ -26,114 +26,149 @@ function options(values: string[], prefix: string): Record<string, string> {
 
 export default [
   new Extend.Admin()
-    .customSetting(() => <h2>{app.translator.trans('fof-cookie-consent.admin.settings.configuration_title')}</h2>, 110)
-    .customSetting(
-      () => (
-        <div className="Form-group">
-          <div className="helpText">{app.translator.trans('fof-cookie-consent.admin.settings.text_help')}</div>
-        </div>
-      ),
-      105
+    .section(
+      () => ({
+        id: 'banner',
+        icon: 'fas fa-cookie-bite',
+        label: app.translator.trans('fof-cookie-consent.admin.sections.banner.label'),
+        description: app.translator.trans('fof-cookie-consent.admin.sections.banner.description'),
+      }),
+      50
     )
-    .customSetting(() => <h3>{app.translator.trans('fof-cookie-consent.admin.settings.configuration_button_title')}</h3>, 80)
+    .section(
+      () => ({
+        id: 'preferences',
+        icon: 'fas fa-sliders-h',
+        label: app.translator.trans('fof-cookie-consent.admin.sections.preferences.label'),
+        description: app.translator.trans('fof-cookie-consent.admin.sections.preferences.description'),
+      }),
+      40
+    )
+    .section(
+      () => ({
+        id: 'undeclared',
+        icon: 'fas fa-eraser',
+        label: app.translator.trans('fof-cookie-consent.admin.sections.undeclared.label'),
+        description: app.translator.trans('fof-cookie-consent.admin.sections.undeclared.description'),
+      }),
+      30
+    )
+    .section(
+      () => ({
+        id: 'colors',
+        icon: 'fas fa-palette',
+        label: app.translator.trans('fof-cookie-consent.admin.sections.colors.label'),
+        description: app.translator.trans('fof-cookie-consent.admin.sections.colors.description'),
+      }),
+      20
+    )
     .setting(
       () => ({
         setting: 'fof-cookie-consent.learnMoreLinkUrl',
+        section: 'banner',
         label: app.translator.trans('fof-cookie-consent.admin.settings.learnMoreLinkUrl'),
+        help: app.translator.trans('fof-cookie-consent.admin.settings.learnMoreLinkUrl_help'),
         type: 'text',
       }),
-      71
+      40
     )
-    .customSetting(() => <h2>{app.translator.trans('fof-cookie-consent.admin.settings.appearance_title')}</h2>, 60)
     .setting(
       () => ({
         setting: 'fof-cookie-consent.layout',
+        section: 'banner',
         label: app.translator.trans('fof-cookie-consent.admin.settings.layout'),
         help: app.translator.trans('fof-cookie-consent.admin.settings.layout_help'),
         type: 'select',
         options: options(LAYOUTS, 'layouts'),
         default: 'box',
       }),
-      50
+      30
     )
     .setting(
       () => ({
         setting: 'fof-cookie-consent.position',
+        section: 'banner',
         label: app.translator.trans('fof-cookie-consent.admin.settings.position'),
         type: 'select',
         options: options(POSITIONS, 'positions'),
         default: 'bottom right',
       }),
-      40
+      20
     )
     .setting(
       () => ({
         setting: 'fof-cookie-consent.equalWeightButtons',
+        section: 'banner',
         label: app.translator.trans('fof-cookie-consent.admin.settings.equalWeightButtons'),
         help: app.translator.trans('fof-cookie-consent.admin.settings.equalWeightButtons_help'),
         type: 'boolean',
       }),
-      30
+      10
     )
-    .customSetting(() => <h2>{app.translator.trans('fof-cookie-consent.admin.settings.catchall_title')}</h2>, 28)
+    .setting(
+      () => ({
+        setting: 'fof-cookie-consent.footerLink',
+        section: 'preferences',
+        label: app.translator.trans('fof-cookie-consent.admin.settings.footerLink'),
+        help: app.translator.trans('fof-cookie-consent.admin.settings.footerLink_help'),
+        type: 'boolean',
+      }),
+      0
+    )
     .setting(
       () => ({
         setting: 'fof-cookie-consent.sweepUndeclared',
+        section: 'undeclared',
         label: app.translator.trans('fof-cookie-consent.admin.settings.sweepUndeclared'),
         help: app.translator.trans('fof-cookie-consent.admin.settings.sweepUndeclared_help'),
         type: 'boolean',
       }),
-      27
+      20
     )
     .setting(
       () => ({
         setting: 'fof-cookie-consent.allowedCookies',
+        section: 'undeclared',
         label: app.translator.trans('fof-cookie-consent.admin.settings.allowedCookies'),
         help: app.translator.trans('fof-cookie-consent.admin.settings.allowedCookies_help'),
         type: 'textarea',
       }),
-      26
-    )
-    .customSetting(() => <h3>{app.translator.trans('fof-cookie-consent.admin.settings.theme_popup_title')}</h3>, 25)
-    .customSetting(
-      () => (
-        <div className="Form-group">
-          <div className="helpText">{app.translator.trans('fof-cookie-consent.admin.settings.colors_help')}</div>
-        </div>
-      ),
-      24.5
+      10
     )
     .setting(
       () => ({
         setting: 'fof-cookie-consent.backgroundColor',
+        section: 'colors',
         label: app.translator.trans('fof-cookie-consent.admin.settings.backgroundColor'),
         type: 'color-preview',
       }),
-      24
+      40
     )
     .setting(
       () => ({
         setting: 'fof-cookie-consent.textColor',
+        section: 'colors',
         label: app.translator.trans('fof-cookie-consent.admin.settings.textColor'),
         type: 'color-preview',
       }),
-      23
+      30
     )
-    .customSetting(() => <h3>{app.translator.trans('fof-cookie-consent.admin.settings.theme_dismiss_title')}</h3>, 20)
     .setting(
       () => ({
         setting: 'fof-cookie-consent.buttonBackgroundColor',
-        label: app.translator.trans('fof-cookie-consent.admin.settings.buttonBackgroundColor'),
+        section: 'colors',
+        label: app.translator.trans('fof-cookie-consent.admin.settings.button_background'),
         type: 'color-preview',
       }),
-      14
+      20
     )
     .setting(
       () => ({
         setting: 'fof-cookie-consent.buttonTextColor',
-        label: app.translator.trans('fof-cookie-consent.admin.settings.buttonTextColor'),
+        section: 'colors',
+        label: app.translator.trans('fof-cookie-consent.admin.settings.button_text'),
         type: 'color-preview',
       }),
-      13
+      10
     ),
 ];

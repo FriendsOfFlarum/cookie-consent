@@ -37,6 +37,7 @@ describe('admin settings', () => {
         'fof-cookie-consent.layout',
         'fof-cookie-consent.position',
         'fof-cookie-consent.equalWeightButtons',
+        'fof-cookie-consent.footerLink',
       ])
     );
   });
@@ -104,5 +105,21 @@ describe('admin settings', () => {
     const keys = settingsOf(admin).map((s) => s.setting);
 
     expect(keys).not.toContain('fof-cookie-consent.ccTheme');
+  });
+
+  it('puts every setting in a section that exists', async () => {
+    const { default: bootstrapAdmin } = await import('@flarum/jest-config/src/bootstrap/admin');
+    bootstrapAdmin();
+
+    app.bootExtensions({ 'fof-cookie-consent': { extend: await loadExtenders() } });
+    app.boot();
+
+    const sections = app.registry.getSections('fof-cookie-consent').map((section) => section.id);
+    const settings = app.registry.getSettings('fof-cookie-consent')!;
+
+    expect(settings).not.toHaveLength(0);
+    for (const setting of settings) {
+      expect(sections).toContain((setting as { section?: string }).section);
+    }
   });
 });
