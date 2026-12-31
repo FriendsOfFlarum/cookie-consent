@@ -50,6 +50,26 @@
   --cc-link-color: var(--link-color);
 }
 
+// What the library's own right-to-left styles miss.
+#cc-main.cc--rtl {
+  .pm__title {
+    margin-inline: 0 2em;
+  }
+
+  // Up to 640px the library stacks the buttons and draws the line above them.
+  @media (min-width: 641px) {
+    .cm--cloud .cm__btns {
+      border-left: none;
+      border-inline-start: 1px solid var(--cc-separator-border-color);
+    }
+  }
+
+  // Cookie names: `_ga` would otherwise read `ga_`.
+  .pm__table-td:first-child > div {
+    unicode-bidi: plaintext;
+  }
+}
+
 #cc-main when (iscolor(@fof-cookie-consent-text-color)) {
   --cc-secondary-color: @fof-cookie-consent-text-color;
 }

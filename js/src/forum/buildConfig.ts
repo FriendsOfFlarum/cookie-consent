@@ -144,7 +144,8 @@ export default function buildConfig(
   get: SettingReader,
   trans: Translator,
   serialized: Record<string, SerializedCategory> = NECESSARY,
-  onConsent?: () => void
+  onConsent?: () => void,
+  rtl = false
 ): CookieConsentConfig {
   const layout = get('layout') as ConsentModalLayout;
   const position = get('position') as ConsentModalPosition;
@@ -169,6 +170,8 @@ export default function buildConfig(
 
     language: {
       default: 'en',
+      // `en` is the only language key here, whichever language the forum is in.
+      ...(rtl ? { rtl: 'en' } : {}),
       translations: {
         en: {
           consentModal: {
