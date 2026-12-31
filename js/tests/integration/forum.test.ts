@@ -49,6 +49,7 @@ describe('forum initializer', () => {
   beforeEach(() => {
     run.mockClear();
     jest.resetModules();
+    document.documentElement.removeAttribute('dir');
   });
 
   it('registers an initializer under the extension id', async () => {
@@ -68,6 +69,17 @@ describe('forum initializer', () => {
     expect(config.language.translations.en.consentModal.acceptAllBtn).toBeTruthy();
     expect(config.language.translations.en.consentModal.acceptNecessaryBtn).toBeTruthy();
     expect(config.categories.necessary.readOnly).toBe(true);
+  });
+
+  it.each([
+    ['rtl', 'en'],
+    ['ltr', undefined],
+  ])('tells the library when the page reads %s', async (dir, rtl) => {
+    document.documentElement.dir = dir;
+
+    await bootExtension();
+
+    expect((run.mock.calls[0][0] as any).language.rtl).toBe(rtl);
   });
 
   it('still renders the banner when optional settings are missing', async () => {

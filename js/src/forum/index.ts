@@ -45,7 +45,8 @@ app.initializers.add('fof-cookie-consent', () => {
         // admins override it with fof/linguist or a language pack.
         (key: string) => app.translator.trans(key, {}, true) as string,
         categories,
-        sweep
+        sweep,
+        document.documentElement.dir === 'rtl'
       )
     );
   });
