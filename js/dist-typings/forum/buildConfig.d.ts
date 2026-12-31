@@ -26,10 +26,6 @@ export type SerializedCategory = {
  *
  * Kept free of `app` and the DOM so it can be unit-tested directly; the caller
  * supplies a reader for `fof-cookie-consent.*` settings.
- *
- * Only a single, always-on `necessary` category is declared. This extension
- * shows a cookie notice with accept/decline rather than managing granular
- * consent, so there is nothing for a preferences modal to toggle.
  */
-export default function buildConfig(get: SettingReader, trans: Translator, serialized?: Record<string, SerializedCategory>, onConsent?: () => void): CookieConsentConfig;
+export default function buildConfig(get: SettingReader, trans: Translator, serialized?: Record<string, SerializedCategory>, onConsent?: () => void, rtl?: boolean): CookieConsentConfig;
 export {};
