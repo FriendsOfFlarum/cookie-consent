@@ -12,18 +12,18 @@ const strings: Record<string, string> = {
 
 const trans = (key: string) => strings[key] ?? key;
 
-describe('consent dialog accessibility', () => {
+describe('consent banner accessibility', () => {
   beforeEach(() => {
     CC.reset(true);
   });
 
-  // Lighthouse: elements with role="dialog" must have an accessible name (#62).
-  it('gives the consent dialog an accessible name', async () => {
+  // Without a visible title, assistive technology has only this name to announce (#62).
+  it('gives the consent banner an accessible name', async () => {
     await CC.run(buildConfig(get, trans));
 
-    const dialog = document.querySelector('#cc-main .cm[role="dialog"]');
+    const banner = document.querySelector('#cc-main .cm[role="region"]');
 
-    expect(dialog).not.toBeNull();
-    expect(dialog!.getAttribute('aria-label')).toBe('Cookie consent');
+    expect(banner).not.toBeNull();
+    expect(banner!.getAttribute('aria-label')).toBe('Cookie consent');
   });
 });

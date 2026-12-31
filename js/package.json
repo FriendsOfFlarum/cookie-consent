@@ -7,12 +7,12 @@
     "@flarum/prettier-config": "^1.0.0",
     "css-loader": "^7.1.5",
     "flarum-tsconfig": "^2.0.0",
-    "flarum-webpack-config": "^3.1.2",
+    "flarum-webpack-config": "^3.1.4",
     "prettier": "^3.10.3",
     "style-loader": "^4.0.0",
     "typescript": "^5.9.3",
     "typescript-coverage-report": "^0.6.1",
-    "webpack": "^5.114.3",
+    "webpack": "^5.114.5",
     "webpack-cli": "^7.3.4",
     "webpack-merge": "^6.0.1"
   },
@@ -30,6 +30,6 @@
     "test": "yarn node --experimental-vm-modules $(yarn bin jest)"
   },
   "dependencies": {
-    "vanilla-cookieconsent": "^3.1.0"
+    "vanilla-cookieconsent": "^3.3.1"
   }
 }
