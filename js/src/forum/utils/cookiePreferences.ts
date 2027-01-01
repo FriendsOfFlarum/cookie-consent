@@ -19,6 +19,8 @@ const cookiePreferences = {
 
   /** Open the preferences dialog, whether or not the visitor has answered the banner. */
   open(): void {
+    // An open phone drawer would hold the focus behind the dialog.
+    app.drawer.hide();
     CookieConsent.showPreferences();
   },
 };

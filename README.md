@@ -48,7 +48,7 @@ Once a visitor has answered, the banner doesn't come back. They can reopen the p
 
 - **The footer**, with the **Footer link** setting
 - **Their settings page**, under Privacy. The button appears when there is a category they can turn on or off
-- **Any link to `#cookie-settings`**, in a menu, a page, another extension's footer or custom HTML:
+- **Any link on the forum to `#cookie-settings`**, in a menu, a page, another extension's footer or custom HTML:
 
 ```html
 <a href="#cookie-settings">Cookie settings</a>
@@ -193,7 +193,7 @@ window.addEventListener('cc:onChange', configure);
 
 ### Reopening the preferences
 
-A link to `#cookie-settings` [needs no code](#letting-visitors-change-their-choice). For a button, or to hide it when there is nothing to choose, open the dialog yourself. If yours is in the footer, tell admins to leave the **Footer link** setting off:
+A link to `#cookie-settings` [needs no code](#letting-visitors-change-their-choice), from fof/cookie-consent 2.2. For a button, or to hide it when there is nothing to choose, open the dialog yourself. If yours is in the footer, tell admins to leave the **Footer link** setting off:
 
 ```tsx
 import app from 'flarum/forum/app';
@@ -225,7 +225,7 @@ Call them when something renders or is clicked, not directly in an initializer: 
 
 Without fof/cookie-consent, the import is `undefined`, which is what the `?.` is for. List fof/cookie-consent under `optional-dependencies` as [above](#extending), or the import can be `undefined` even when it's enabled.
 
-This needs fof/cookie-consent 2.1 or later. An older version doesn't have the module, and with debug mode on, importing it stops your extension from loading. Rule those versions out in your `composer.json`, which keeps the dependency optional:
+The import needs fof/cookie-consent 2.1 or later. An older version doesn't have the module, and with debug mode on, importing it stops your extension from loading. Rule those versions out in your `composer.json`, which keeps the dependency optional:
 
 ```json
 "conflict": {

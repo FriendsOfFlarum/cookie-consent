@@ -1,6 +1,14 @@
+import app from 'flarum/forum/app';
 import cookiePreferences from './utils/cookiePreferences';
 
-const LINKS = 'a[href$="#cookie-settings"], [data-cc="show-preferencesModal"]';
+const HASH = '#cookie-settings';
+
+/** Another page can have a section of its own by this name. */
+function pointsHere(link: HTMLAnchorElement): boolean {
+  const page = (url: string) => url.split('#')[0].replace(/\/$/, '');
+
+  return link.hash === HASH && [window.location.href, app.forum.attribute<string>('baseUrl')].map(page).includes(page(link.href));
+}
 
 /**
  * Lets any link open the preferences, wherever and whenever it is rendered. The
@@ -10,9 +18,10 @@ export default function openFromLinks(): void {
   document.addEventListener(
     'click',
     (event) => {
-      const link = (event.target as Element).closest<HTMLElement>(LINKS);
+      const target = event.target as Element;
+      const link = target.closest<HTMLAnchorElement>(`a[href$="${HASH}"]`);
 
-      if (!link || (link instanceof HTMLAnchorElement && link.host !== window.location.host)) return;
+      if (!target.closest('[data-cc="show-preferencesModal"]') && !(link && pointsHere(link))) return;
 
       event.preventDefault();
       cookiePreferences.open();
