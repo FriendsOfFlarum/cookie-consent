@@ -193,7 +193,7 @@ window.addEventListener('cc:onChange', configure);
 
 ### Reopening the preferences
 
-A link to `#cookie-settings` [needs no code](#letting-visitors-change-their-choice), from fof/cookie-consent 2.2. For a button, or to hide it when there is nothing to choose, open the dialog yourself. If yours is in the footer, tell admins to leave the **Footer link** setting off:
+A link to `#cookie-settings` [needs no code](#letting-visitors-change-their-choice), from fof/cookie-consent 2.1.1. For a button, or to hide it when there is nothing to choose, open the dialog yourself. If yours is in the footer, tell admins to leave the **Footer link** setting off:
 
 ```tsx
 import app from 'flarum/forum/app';
