@@ -21,6 +21,7 @@ export type SerializedCategory = {
     /** Translation key for the category's own description. */
     descriptionKey?: string | null;
 };
+export declare function hasChoices(categories: Record<string, SerializedCategory>): boolean;
 /**
  * Translate this extension's flat settings into a vanilla-cookieconsent config.
  *
