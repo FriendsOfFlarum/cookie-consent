@@ -9,7 +9,7 @@ A [Flarum](https://flarum.org) extension. Adds a cookie consent banner, with acc
 - Accept and decline buttons, styled with equal weight by default
 - Preferences dialog listing every cookie the forum stores, and why
 - Flarum's own cookies declared out of the box
-- Preferences dialog visitors can reopen from any link
+- Preferences dialog visitors can reopen from any link, or from their settings page
 - Extender for other extensions to declare their cookies and gate their scripts
 - Declining blocks tracking scripts before the browser loads them
 - Optional catch-all to erase cookies no extension has declared
@@ -47,6 +47,7 @@ To test, clear the `cc_cookie` cookie for your site, or use a private window.
 Once a visitor has answered, the banner doesn't come back. They can reopen the preferences dialog from:
 
 - **The footer**, with the **Footer link** setting
+- **Their settings page**, under Privacy. The button appears when there is a category they can turn on or off
 - **Any link to `#cookie-settings`**, in a menu, a page, another extension's footer or custom HTML:
 
 ```html

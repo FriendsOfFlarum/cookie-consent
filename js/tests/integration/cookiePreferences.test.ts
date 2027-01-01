@@ -144,4 +144,24 @@ describe('cookiePreferences', () => {
     navigate.mockRestore();
     container.remove();
   });
+
+  it('offers a button among the privacy settings only when there is a choice', async () => {
+    await bootExtension({ necessary: NECESSARY, analytics: ANALYTICS });
+    const { default: SettingsPage } = await import('flarum/forum/components/SettingsPage');
+    // Webpack does this when the page's chunk loads, which is what runs the extender.
+    flarum.reg.add('core', 'forum/components/SettingsPage', SettingsPage);
+    const { default: User } = await import('flarum/common/models/User');
+
+    const page = new SettingsPage();
+    page.user = new User({ attributes: { preferences: {} } });
+
+    const items = page.privacyItems();
+    expect(items.has('cookiePreferences')).toBe(true);
+
+    mq({ view: () => items.get('cookiePreferences') }).click('button');
+    expect(dialogOpen()).toBe(true);
+
+    app.forum.pushAttributes({ 'fof-cookie-consent.categories': { necessary: NECESSARY } });
+    expect(page.privacyItems().has('cookiePreferences')).toBe(false);
+  });
 });
