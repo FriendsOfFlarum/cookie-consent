@@ -37,15 +37,6 @@ export default [
     )
     .section(
       () => ({
-        id: 'preferences',
-        icon: 'fas fa-sliders-h',
-        label: app.translator.trans('fof-cookie-consent.admin.sections.preferences.label'),
-        description: app.translator.trans('fof-cookie-consent.admin.sections.preferences.description'),
-      }),
-      40
-    )
-    .section(
-      () => ({
         id: 'undeclared',
         icon: 'fas fa-eraser',
         label: app.translator.trans('fof-cookie-consent.admin.sections.undeclared.label'),
@@ -104,16 +95,6 @@ export default [
         type: 'boolean',
       }),
       10
-    )
-    .setting(
-      () => ({
-        setting: 'fof-cookie-consent.footerLink',
-        section: 'preferences',
-        label: app.translator.trans('fof-cookie-consent.admin.settings.footerLink'),
-        help: app.translator.trans('fof-cookie-consent.admin.settings.footerLink_help'),
-        type: 'boolean',
-      }),
-      0
     )
     .setting(
       () => ({

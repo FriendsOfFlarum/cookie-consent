@@ -37,7 +37,6 @@ describe('admin settings', () => {
         'fof-cookie-consent.layout',
         'fof-cookie-consent.position',
         'fof-cookie-consent.equalWeightButtons',
-        'fof-cookie-consent.footerLink',
       ])
     );
   });

@@ -1,6 +1,6 @@
 import app from 'flarum/forum/app';
 import * as CookieConsent from 'vanilla-cookieconsent';
-import type { SerializedCategory } from '../buildConfig';
+import { hasChoices, type SerializedCategory } from '../buildConfig';
 
 /**
  * The visitor's cookie preferences, for other extensions to link to. Public
@@ -14,7 +14,7 @@ const cookiePreferences = {
   hasChoices(): boolean {
     const categories: Record<string, SerializedCategory> = app.forum.attribute('fof-cookie-consent.categories');
 
-    return Object.values(categories).some((category) => !category.readOnly);
+    return hasChoices(categories);
   },
 
   /** Open the preferences dialog, whether or not the visitor has answered the banner. */

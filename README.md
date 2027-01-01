@@ -37,7 +37,6 @@ Enable the extension and the banner appears. Everything else is optional.
 - **Equal weight buttons** — on by default, so decline isn't visually buried
 - **Colours** — blank inherits your forum theme. Set one to override it in both light and dark mode. With only a background set, its text is black or white, whichever is more readable
 - **Learn more link** — URL to your privacy policy
-- **Footer link** — off by default. Adds a link to the forum's footer that reopens the preferences dialog, so visitors can change their choice. To put a link somewhere else, see [below](#letting-visitors-change-their-choice)
 - **Erase undeclared cookies** — see below
 
 To test, clear the `cc_cookie` cookie for your site, or use a private window.
@@ -46,13 +45,14 @@ To test, clear the `cc_cookie` cookie for your site, or use a private window.
 
 Once a visitor has answered, the banner doesn't come back. They can reopen the preferences dialog from:
 
-- **The footer**, with the **Footer link** setting
-- **Their settings page**, under Privacy. The button appears when there is a category they can turn on or off
+- **Their settings page**, under Cookies
 - **Any link on the forum to `#cookie-settings`**, in a menu, a page, another extension's footer or custom HTML:
 
 ```html
 <a href="#cookie-settings">Cookie settings</a>
 ```
+
+Guests have no settings page, so add a link for them. The **Footer link** setting of 2.1.0 and 2.1.1 is gone: if you used it, a link to `#cookie-settings` replaces it.
 
 ## Cookie categories
 
@@ -193,7 +193,7 @@ window.addEventListener('cc:onChange', configure);
 
 ### Reopening the preferences
 
-A link to `#cookie-settings` [needs no code](#letting-visitors-change-their-choice), from fof/cookie-consent 2.1.1. For a button, or to hide it when there is nothing to choose, open the dialog yourself. If yours is in the footer, tell admins to leave the **Footer link** setting off:
+A link to `#cookie-settings` [needs no code](#letting-visitors-change-their-choice), from fof/cookie-consent 2.1.1. For a button, or to hide it when there is nothing to choose, open the dialog yourself:
 
 ```tsx
 import app from 'flarum/forum/app';
