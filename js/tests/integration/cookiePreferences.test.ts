@@ -12,6 +12,18 @@ const ANALYTICS = { enabled: false, readOnly: false };
 
 const dialogOpen = () => document.documentElement.classList.contains('show--preferences');
 
+/** Clicks a link added after the forum has booted. Returns whether the browser was left to follow it. */
+function clickLate(html: string): boolean {
+  const container = document.createElement('div');
+  container.innerHTML = html;
+  document.body.append(container);
+
+  const followed = container.querySelector('[data-click]')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  container.remove();
+
+  return followed;
+}
+
 const button = (modal: 'cm' | 'pm', role: string) => document.querySelector<HTMLElement>(`#cc-main .${modal} [data-role="${role}"]`)!;
 
 /**
@@ -92,5 +104,44 @@ describe('cookiePreferences', () => {
     footer.click('button');
 
     expect(dialogOpen()).toBe(true);
+  });
+
+  it.each([
+    ['a link to the hash', '<a href="#cookie-settings" data-click>Cookies</a>'],
+    ['an element inside the link', '<a href="#cookie-settings"><i data-click></i></a>'],
+    ['a link with the forum address', '<a href="http://localhost/#cookie-settings" target="_blank" data-click>Cookies</a>'],
+    ['a data-cc element', '<a href="#" data-cc="show-preferencesModal" data-click>Cookies</a>'],
+  ])('opens from %s, whenever it was added', async (_, html) => {
+    await bootExtension({ necessary: NECESSARY });
+
+    expect(clickLate(html)).toBe(false);
+    expect(dialogOpen()).toBe(true);
+  });
+
+  it.each([
+    ['other hashes', '<a href="#cookies" data-click>Cookies</a>'],
+    ['the same hash on another site', '<a href="https://example.com/#cookie-settings" data-click>Cookies</a>'],
+  ])('leaves %s alone', async (_, html) => {
+    await bootExtension({ necessary: NECESSARY });
+
+    expect(clickLate(html)).toBe(true);
+    expect(dialogOpen()).toBe(false);
+  });
+
+  it("opens before Flarum's own links navigate", async () => {
+    await bootExtension({ necessary: NECESSARY });
+    const { default: Link } = await import('flarum/common/components/Link');
+    const navigate = jest.spyOn(m.route, 'set').mockImplementation(() => {});
+
+    const container = document.createElement('div');
+    document.body.append(container);
+    m.render(container, m(Link, { href: '#cookie-settings' }, 'Cookies'));
+    container.querySelector('a')!.click();
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(dialogOpen()).toBe(true);
+
+    navigate.mockRestore();
+    container.remove();
   });
 });

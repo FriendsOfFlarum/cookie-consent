@@ -32,7 +32,7 @@ fof-cookie-consent:
       equalWeightButtons_help: Recommended. Styling accept and decline identically avoids nudging visitors toward accepting.
 
       footerLink: Show a link in the footer
-      footerLink_help: Lets visitors reopen their cookie preferences from any page. Leave this off if your theme or another extension already adds a link.
+      footerLink_help: Lets visitors reopen their cookie preferences from any page. Leave this off if your theme or another extension already adds a link. To place one yourself, in a menu or custom HTML for example, link to #cookie-settings.
 
       sweepUndeclared: Erase cookies no extension has declared
       sweepUndeclared_help: |

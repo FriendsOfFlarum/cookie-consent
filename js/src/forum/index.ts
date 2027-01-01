@@ -6,6 +6,7 @@ import sweepUndeclared from './sweepUndeclared';
 import { candidatePaths } from './undeclaredCookies';
 import syncThemeMode from './syncThemeMode';
 import addFooterLink from './addFooterLink';
+import openFromLinks from './openFromLinks';
 
 /** Split a textarea setting into a list, ignoring blank lines. */
 function lines(value: string | undefined): string[] {
@@ -17,6 +18,7 @@ function lines(value: string | undefined): string[] {
 
 app.initializers.add('fof-cookie-consent', () => {
   addFooterLink();
+  openFromLinks();
 
   app.beforeMount(() => {
     const setting = (key: string) => app.forum.attribute<string>(`fof-cookie-consent.${key}`);

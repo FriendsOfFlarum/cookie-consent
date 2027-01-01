@@ -9,7 +9,7 @@ A [Flarum](https://flarum.org) extension. Adds a cookie consent banner, with acc
 - Accept and decline buttons, styled with equal weight by default
 - Preferences dialog listing every cookie the forum stores, and why
 - Flarum's own cookies declared out of the box
-- Preferences dialog other extensions can reopen from their own links
+- Preferences dialog visitors can reopen from any link
 - Extender for other extensions to declare their cookies and gate their scripts
 - Declining blocks tracking scripts before the browser loads them
 - Optional catch-all to erase cookies no extension has declared
@@ -37,10 +37,21 @@ Enable the extension and the banner appears. Everything else is optional.
 - **Equal weight buttons** — on by default, so decline isn't visually buried
 - **Colours** — blank inherits your forum theme. Set one to override it in both light and dark mode. With only a background set, its text is black or white, whichever is more readable
 - **Learn more link** — URL to your privacy policy
-- **Footer link** — off by default. Adds a link to the forum's footer that reopens the preferences dialog, so visitors can change their choice
+- **Footer link** — off by default. Adds a link to the forum's footer that reopens the preferences dialog, so visitors can change their choice. To put a link somewhere else, see [below](#letting-visitors-change-their-choice)
 - **Erase undeclared cookies** — see below
 
 To test, clear the `cc_cookie` cookie for your site, or use a private window.
+
+## Letting visitors change their choice
+
+Once a visitor has answered, the banner doesn't come back. They can reopen the preferences dialog from:
+
+- **The footer**, with the **Footer link** setting
+- **Any link to `#cookie-settings`**, in a menu, a page, another extension's footer or custom HTML:
+
+```html
+<a href="#cookie-settings">Cookie settings</a>
+```
 
 ## Cookie categories
 
@@ -181,7 +192,7 @@ window.addEventListener('cc:onChange', configure);
 
 ### Reopening the preferences
 
-Once a visitor has answered, the banner doesn't come back. The **Footer link** setting adds a link that reopens the preferences dialog. To put one somewhere else, or style it to match your theme, open the dialog from a link or button of your own, and tell admins to leave the setting off. This one is hidden when there is nothing to choose:
+A link to `#cookie-settings` [needs no code](#letting-visitors-change-their-choice). For a button, or to hide it when there is nothing to choose, open the dialog yourself. If yours is in the footer, tell admins to leave the **Footer link** setting off:
 
 ```tsx
 import app from 'flarum/forum/app';
@@ -228,14 +239,6 @@ For types, add the path to your `tsconfig.json`, with fof/cookie-consent in your
   "ext:fof/cookie-consent/*": ["../vendor/fof/cookie-consent/js/dist-typings/*"]
 }
 ```
-
-In the forum's custom header or footer HTML, no JavaScript is needed:
-
-```html
-<a href="#" data-cc="show-preferencesModal">Cookie settings</a>
-```
-
-This only works for HTML that is on the page when it loads. Use `open()` for anything rendered later.
 
 ## Links
 
