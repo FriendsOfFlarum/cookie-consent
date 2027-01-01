@@ -26,6 +26,10 @@ const NECESSARY: Record<string, SerializedCategory> = {
   necessary: { enabled: true, readOnly: true },
 };
 
+export function hasChoices(categories: Record<string, SerializedCategory>): boolean {
+  return Object.values(categories).some((category) => !category.readOnly);
+}
+
 /**
  * Cookie names arrive as strings. A name wrapped in slashes denotes a pattern
  * and is converted back into the RegExp the library expects, so a category can
@@ -145,6 +149,7 @@ export default function buildConfig(
 ): CookieConsentConfig {
   const layout = get('layout') as ConsentModalLayout;
   const position = get('position') as ConsentModalPosition;
+  const choices = hasChoices(serialized);
 
   return {
     // The banner is a notice, not a blocker — never trap the reader.
@@ -183,11 +188,18 @@ export default function buildConfig(
           },
           preferencesModal: {
             title: trans(`${T}.preferences.title`),
-            acceptAllBtn: trans(`${T}.banner.accept`),
-            acceptNecessaryBtn: trans(`${T}.banner.decline`),
-            savePreferencesBtn: trans(`${T}.preferences.save`),
+            closeIconLabel: trans('core.lib.modal.close'),
+            // Without choices the close icon is enough: every button the library offers
+            // here records an answer, which can erase undeclared cookies.
+            ...(choices
+              ? {
+                  acceptAllBtn: trans(`${T}.banner.accept`),
+                  acceptNecessaryBtn: trans(`${T}.banner.decline`),
+                  savePreferencesBtn: trans(`${T}.preferences.save`),
+                }
+              : {}),
             sections: [
-              { description: trans(`${T}.preferences.description`) },
+              { description: trans(`${T}.preferences.${choices ? 'description' : 'description_no_choices'}`) },
               // Each category names its own strings, so an extension that
               // declares one ships the matching translations with it.
               ...Object.entries(serialized).map(([key, category]) => ({

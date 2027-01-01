@@ -5,8 +5,7 @@ import buildConfig, { SerializedCategory } from './buildConfig';
 import sweepUndeclared from './sweepUndeclared';
 import { candidatePaths } from './undeclaredCookies';
 import syncThemeMode from './syncThemeMode';
-import addFooterLink from './addFooterLink';
-import addSettingsButton from './addSettingsButton';
+import addSettingsSection from './addSettingsSection';
 import openFromLinks from './openFromLinks';
 
 /** Split a textarea setting into a list, ignoring blank lines. */
@@ -18,8 +17,7 @@ function lines(value: string | undefined): string[] {
 }
 
 app.initializers.add('fof-cookie-consent', () => {
-  addFooterLink();
-  addSettingsButton();
+  addSettingsSection();
   openFromLinks();
 
   app.beforeMount(() => {

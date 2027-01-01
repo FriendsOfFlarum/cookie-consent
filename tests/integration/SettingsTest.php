@@ -47,19 +47,6 @@ class SettingsTest extends TestCase
         $this->assertArrayHasKey('fof-cookie-consent.layout', $attributes);
         $this->assertArrayHasKey('fof-cookie-consent.position', $attributes);
         $this->assertArrayHasKey('fof-cookie-consent.equalWeightButtons', $attributes);
-        $this->assertFalse($attributes['fof-cookie-consent.footerLink']);
-    }
-
-    #[Test]
-    public function the_footer_link_can_be_turned_on(): void
-    {
-        $this->setting('fof-cookie-consent.footerLink', '1');
-
-        $response = $this->send($this->request('GET', '/api'));
-
-        $attributes = json_decode($response->getBody()->getContents(), true)['data']['attributes'];
-
-        $this->assertTrue($attributes['fof-cookie-consent.footerLink']);
     }
 
     #[Test]

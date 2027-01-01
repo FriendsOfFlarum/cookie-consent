@@ -8,6 +8,7 @@ const get = (key: string) => (({ layout: 'box', position: 'bottom right', equalW
 
 const strings: Record<string, string> = {
   'fof-cookie-consent.forum.banner.label': 'Cookie consent',
+  'core.lib.modal.close': 'Close',
 };
 
 const trans = (key: string) => strings[key] ?? key;
@@ -25,5 +26,12 @@ describe('consent banner accessibility', () => {
 
     expect(banner).not.toBeNull();
     expect(banner!.getAttribute('aria-label')).toBe('Cookie consent');
+  });
+
+  it('names the close icon of the preferences dialog', async () => {
+    await CC.run(buildConfig(get, trans));
+    CC.showPreferences();
+
+    expect(document.querySelector('#cc-main .pm__close-btn')!.getAttribute('aria-label')).toBe('Close');
   });
 });

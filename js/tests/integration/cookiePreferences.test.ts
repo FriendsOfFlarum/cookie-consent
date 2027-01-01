@@ -81,6 +81,20 @@ describe('cookiePreferences', () => {
     expect(dialogOpen()).toBe(true);
   });
 
+  it('offers only a way to close the dialog when there is nothing to choose', async () => {
+    const cookiePreferences = await bootExtension({ necessary: NECESSARY });
+
+    cookiePreferences.open();
+
+    expect(document.querySelector('#cc-main .pm__btn')).toBeNull();
+    expect(document.querySelector('#cc-main .pm__body')!.textContent).toContain('preferences.description_no_choices');
+
+    document.querySelector<HTMLElement>('#cc-main .pm__close-btn')!.click();
+
+    expect(dialogOpen()).toBe(false);
+    expect(CC.validConsent()).toBe(false);
+  });
+
   it('reopens the dialog after the visitor has answered, on the saved choice', async () => {
     const cookiePreferences = await bootExtension({ necessary: NECESSARY, analytics: ANALYTICS });
 
@@ -97,22 +111,6 @@ describe('cookiePreferences', () => {
 
     expect(dialogOpen()).toBe(false);
     expect(CC.acceptedCategory('analytics')).toBe(false);
-  });
-
-  it('adds a footer link only when the setting is on', async () => {
-    await bootExtension({ necessary: NECESSARY });
-    const { default: Footer } = await import('flarum/forum/components/Footer');
-
-    expect(mq(Footer)).not.toHaveElement('button');
-
-    app.forum.pushAttributes({ 'fof-cookie-consent.footerLink': true });
-
-    const footer = mq(Footer);
-    expect(footer).toHaveElement('button[aria-haspopup="dialog"]');
-
-    footer.click('button');
-
-    expect(dialogOpen()).toBe(true);
   });
 
   it.each([
@@ -183,8 +181,8 @@ describe('cookiePreferences', () => {
     container.remove();
   });
 
-  it('offers a button among the privacy settings only when there is a choice', async () => {
-    await bootExtension({ necessary: NECESSARY, analytics: ANALYTICS });
+  it('offers a section in the user settings, even when there is nothing to choose', async () => {
+    await bootExtension({ necessary: NECESSARY });
     const { default: SettingsPage } = await import('flarum/forum/components/SettingsPage');
     // Webpack does this when the page's chunk loads, which is what runs the extender.
     flarum.reg.add('core', 'forum/components/SettingsPage', SettingsPage);
@@ -193,13 +191,17 @@ describe('cookiePreferences', () => {
     const page = new SettingsPage();
     page.user = new User({ attributes: { preferences: {} } });
 
-    const items = page.privacyItems();
-    expect(items.has('cookiePreferences')).toBe(true);
+    const items = page.settingsItems();
+    expect(items.has('cookies')).toBe(true);
 
-    mq({ view: () => items.get('cookiePreferences') }).click('button');
+    const keys = items.toArray().map((item) => item.itemName);
+    expect(keys.indexOf('cookies')).toBe(keys.indexOf('privacy') + 1);
+
+    const section = mq({ view: () => items.get('cookies') });
+    expect(section).toContainRaw('fof-cookie-consent.forum.settings.heading');
+    expect(section).toContainRaw('fof-cookie-consent.forum.settings.description');
+
+    section.click('button');
     expect(dialogOpen()).toBe(true);
-
-    app.forum.pushAttributes({ 'fof-cookie-consent.categories': { necessary: NECESSARY } });
-    expect(page.privacyItems().has('cookiePreferences')).toBe(false);
   });
 });
